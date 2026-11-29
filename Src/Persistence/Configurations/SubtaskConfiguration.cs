@@ -16,6 +16,10 @@ public class SubtaskConfiguration : IEntityTypeConfiguration<Subtask>
         builder.Property(c => c.Description)
             .HasMaxLength(256);
 
+        builder.Property(c => c.Name)
+            .IsRequired()
+            .HasMaxLength(10);
+
         builder.Property(c => c.ExpectedResult)
             .HasMaxLength(2000);
     }

@@ -1,7 +1,7 @@
 import { Component, computed, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { StudentExamResult, StudentExamResultSubtask } from '../models/exam-result.model';
 
-type SortColumn = 'seqNo' | 'description' | 'points' | 'percent' | 'comment' | 'date';
+type SortColumn = 'seqNo' | 'name' | 'description' | 'points' | 'percent' | 'comment' | 'date';
 type SortDir = 'asc' | 'desc';
 
 @Component({
@@ -15,6 +15,7 @@ type SortDir = 'asc' | 'desc';
       <thead>
         <tr>
           <th class="sortable" (click)="sort('seqNo')">No {{ sortIndicator('seqNo') }}</th>
+          <th class="sortable" (click)="sort('name')">Name {{ sortIndicator('name') }}</th>
           <th class="sortable" (click)="sort('description')">Task {{ sortIndicator('description') }}</th>
           @if (isParticipation()) {
             <th class="sortable" (click)="sort('date')">Date {{ sortIndicator('date') }}</th>
@@ -28,6 +29,7 @@ type SortDir = 'asc' | 'desc';
         @for (row of sortedSubtasks(); track row.seqNo) {
           <tr [class.bonus-row]="row.bonus">
             <td>{{ row.seqNo }}{{ row.bonus ? ' ★' : '' }}</td>
+            <td>{{ row.name }}</td>
             <td>{{ row.description }}</td>
             @if (isParticipation()) {
               <td>{{ row.date ?? '' }}</td>
@@ -98,6 +100,7 @@ export class ExamResultDetailComponent {
     const dir = this.sortDir() === 'asc' ? 1 : -1;
     switch (this.sortCol()) {
       case 'seqNo':        return dir * (a.seqNo - b.seqNo);
+      case 'name':         return dir * a.name.localeCompare(b.name);
       case 'description':  return dir * a.description.localeCompare(b.description);
       case 'points':       return dir * (a.points - b.points);
       case 'percent': {

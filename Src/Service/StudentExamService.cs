@@ -81,7 +81,7 @@ public class StudentExamService : IStudentExamService
             .Select(s =>
             {
                 studentSubtasksDict.TryGetValue(s.Id, out var ss);
-                return new StudentExamResultSubtask(s.SeqNo, s.Description, s.Points, ss?.Result, ss?.Comment, s.Bonus,ss?.Date);
+                return new StudentExamResultSubtask(s.SeqNo, s.Name, s.Description, s.Points, ss?.Result, ss?.Comment, s.Bonus,ss?.Date);
             })
             .ToList();
 

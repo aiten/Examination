@@ -5,6 +5,7 @@ export interface StudentSubtask {
   points: number;
   bonus: boolean;
   seqNo: number;
+  name: string;
   result: number | null;
   comment: string | null;
   commentPrivate: string | null;

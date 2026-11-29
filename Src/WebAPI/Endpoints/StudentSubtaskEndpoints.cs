@@ -7,7 +7,7 @@ using Persistence.Model;
 
 using Service;
 
-public record StudentSubtaskDto(int Id, int SubtaskId, string Description, int Points, bool Bonus, int SeqNo, decimal? Result, string? Comment, string? CommentPrivate, DateOnly? Date, string? ExpectedResult);
+public record StudentSubtaskDto(int Id, int SubtaskId, string Description, int Points, bool Bonus, int SeqNo, string Name, decimal? Result, string? Comment, string? CommentPrivate, DateOnly? Date, string? ExpectedResult);
 
 public record StudentSubtaskCreateDto(int SubtaskId, decimal? Result, string? Comment, string? CommentPrivate, DateOnly? Date);
 
@@ -27,6 +27,7 @@ public static class StudentSubtaskEndpoints
             entity.Subtask.Points,
             entity.Subtask.Bonus,
             entity.Subtask.SeqNo,
+            entity.Subtask.Name,
             entity.Result.HasValue ? (entity.Result) * 100M : null,
             entity.Comment,
             entity.CommentPrivate,

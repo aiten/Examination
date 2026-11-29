@@ -17,6 +17,7 @@ import { SubtaskExportDialogComponent } from './subtask-export-dialog.component'
     .expected-input { margin-top: 6px; resize: vertical; font-family: inherit; }
     .expected-text { margin-top: 4px; font-size: .85rem; color: #666; white-space: pre-wrap; }
     .col-seq { width: 90px; }
+    .col-name { width: 140px; }
     .col-points { width: 110px; }
     .col-bonus { width: 80px; text-align: center; }
     .col-actions { width: 220px; white-space: nowrap; }
@@ -41,6 +42,7 @@ import { SubtaskExportDialogComponent } from './subtask-export-dialog.component'
         <thead>
           <tr>
             <th class="col-seq">Seq</th>
+            <th class="col-name">Name</th>
             <th>Description</th>
             <th class="col-points">Points</th>
             <th class="col-bonus">Bonus</th>
@@ -56,6 +58,12 @@ import { SubtaskExportDialogComponent } from './subtask-export-dialog.component'
                     [ngModel]="editSeqNo()"
                     (ngModelChange)="editSeqNo.set(+$event)"
                     min="1" />
+                </td>
+                <td class="col-name">
+                  <input class="grid-input"
+                    [ngModel]="editName()"
+                    (ngModelChange)="editName.set($event)"
+                    required maxlength="10" placeholder="Name" aria-label="Name" />
                 </td>
                 <td>
                   <input class="grid-input"
@@ -81,13 +89,14 @@ import { SubtaskExportDialogComponent } from './subtask-export-dialog.component'
                 <td class="col-actions">
                   <button class="btn btn-sm btn-primary"
                     (click)="saveEdit(s.id)"
-                    [disabled]="!editDescription()">Save</button>
+                    [disabled]="!editName().trim() || !editDescription()">Save</button>
                   <button class="btn btn-sm" (click)="cancelEdit()">Cancel</button>
                 </td>
               </tr>
             } @else {
               <tr>
                 <td class="col-seq">{{ s.seqNo }}</td>
+                <td class="col-name">{{ s.name }}</td>
                 <td>
                   {{ s.description }}
                   @if (s.expectedResult) {
@@ -111,6 +120,12 @@ import { SubtaskExportDialogComponent } from './subtask-export-dialog.component'
                   [ngModel]="newSeqNo()"
                   (ngModelChange)="newSeqNo.set(+$event)"
                   min="1" />
+              </td>
+              <td class="col-name">
+                <input class="grid-input"
+                  [ngModel]="newName()"
+                  (ngModelChange)="newName.set($event)"
+                  required maxlength="10" placeholder="Name" aria-label="Name" />
               </td>
               <td>
                 <input class="grid-input"
@@ -137,7 +152,7 @@ import { SubtaskExportDialogComponent } from './subtask-export-dialog.component'
               <td class="col-actions">
                 <button class="btn btn-sm btn-primary"
                   (click)="addSave()"
-                  [disabled]="!newDescription()">Add</button>
+                  [disabled]="!newName().trim() || !newDescription()">Add</button>
                 <button class="btn btn-sm" (click)="cancelAdd()">Cancel</button>
               </td>
             </tr>
@@ -176,6 +191,7 @@ export class SubtaskListComponent implements OnInit {
 
   editingId = signal<number | null>(null);
   editSeqNo = signal(0);
+  editName = signal('');
   editDescription = signal('');
   editPoints = signal(0);
   editBonus = signal(false);
@@ -183,6 +199,7 @@ export class SubtaskListComponent implements OnInit {
 
   isAdding = signal(false);
   newSeqNo = signal(0);
+  newName = signal('');
   newDescription = signal('');
   newPoints = signal(0);
   newBonus = signal(false);
@@ -215,6 +232,7 @@ export class SubtaskListComponent implements OnInit {
   startEdit(s: Subtask): void {
     this.editingId.set(s.id);
     this.editSeqNo.set(s.seqNo);
+    this.editName.set(s.name);
     this.editDescription.set(s.description);
     this.editPoints.set(s.points);
     this.editBonus.set(s.bonus);
@@ -228,7 +246,7 @@ export class SubtaskListComponent implements OnInit {
   }
 
   saveEdit(id: number): void {
-    const dto: Subtask = { id, seqNo: this.editSeqNo(), description: this.editDescription(), points: this.editPoints(), bonus: this.editBonus(), expectedResult: this.editExpectedResult().trim() || null };
+    const dto: Subtask = { id, seqNo: this.editSeqNo(), name: this.editName().trim(), description: this.editDescription(), points: this.editPoints(), bonus: this.editBonus(), expectedResult: this.editExpectedResult().trim() || null };
     this.service.update(this.examId, id, dto).subscribe({
       next: () => {
         this.subtasks.update(list => list.map(s => s.id === id ? dto : s).slice().sort((a, b) => a.seqNo - b.seqNo));
@@ -251,6 +269,7 @@ export class SubtaskListComponent implements OnInit {
       : 1;
     this.isAdding.set(true);
     this.newSeqNo.set(nextSeq);
+    this.newName.set('');
     this.newDescription.set('');
     this.newPoints.set(0);
     this.newBonus.set(false);
@@ -264,7 +283,7 @@ export class SubtaskListComponent implements OnInit {
   }
 
   addSave(): void {
-    const dto: Subtask = { id: 0, seqNo: this.newSeqNo(), description: this.newDescription(), points: this.newPoints(), bonus: this.newBonus(), expectedResult: this.newExpectedResult().trim() || null };
+    const dto: Subtask = { id: 0, seqNo: this.newSeqNo(), name: this.newName().trim(), description: this.newDescription(), points: this.newPoints(), bonus: this.newBonus(), expectedResult: this.newExpectedResult().trim() || null };
     this.service.create(this.examId, dto).subscribe({
       next: created => {
         this.subtasks.update(list => [...list, created].slice().sort((a, b) => a.seqNo - b.seqNo));

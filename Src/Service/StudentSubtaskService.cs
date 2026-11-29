@@ -205,7 +205,8 @@ public class StudentSubtaskService : IStudentSubtaskService
         foreach (var item in items)
         {
             var name    = item.Name!.Trim();
-            var subtask = subtasks.FirstOrDefault(st => string.Equals(st.Description.Trim(), name, StringComparison.OrdinalIgnoreCase));
+            var subtask = subtasks.FirstOrDefault(st => string.Equals(st.Name.Trim(), name, StringComparison.OrdinalIgnoreCase))
+                          ?? subtasks.FirstOrDefault(st => string.Equals(st.Description.Trim(), name, StringComparison.OrdinalIgnoreCase));
             if (subtask is null)
             {
                 notFound.Add(name);

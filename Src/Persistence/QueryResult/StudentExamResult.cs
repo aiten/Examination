@@ -10,6 +10,7 @@ using Persistence.Model;
 
 public record StudentExamResultSubtask(
     int       SeqNo,
+    string    Name,
     string    Description,
     int       Points,
     decimal?  Result,

@@ -46,6 +46,7 @@ import { ExamService } from '../services/exam.service';
           <table class="table">
             <thead>
               <tr>
+                <th>Name</th>
                 <th>Description</th>
                 <th>Max Points</th>
                 @if (examType() === 1) {
@@ -59,6 +60,7 @@ import { ExamService } from '../services/exam.service';
             <tbody>
               @for (s of subtasks(); track s.id) {
                 <tr>
+                  <td>{{ s.name }}</td>
                   <td>{{ s.description }}</td>
                   <td>{{ s.bonus ? '(' + s.points + ')' : s.points }}</td>
                   @if (examType() === 1) {
@@ -82,7 +84,7 @@ import { ExamService } from '../services/exam.service';
             </tbody>
             <tfoot>
               <tr class="summary-row">
-                <td><strong>Total</strong></td>
+                <td colspan="2"><strong>Total</strong></td>
                 <td><strong>{{ totalMaxPoints() }}</strong></td>
                 @if (examType() === 1) {
                   <td></td>
@@ -105,8 +107,8 @@ import { ExamService } from '../services/exam.service';
           <summary>Import evaluation (JSON)</summary>
           <p>
             Paste the evaluation as JSON array, e.g.
-            <code>[{{ '{' }}"name": "Description", "percent": 75, "reason": "Reason"{{ '}' }}]</code>.
-            Subtasks are matched by description, <code>percent</code> is 0-100, other properties (e.g. points, max) are ignored.
+            <code>[{{ '{' }}"name": "Name", "percent": 75, "reason": "Reason"{{ '}' }}]</code>.
+            Subtasks are matched by name (or by description if no name matches), <code>percent</code> is 0-100, other properties (e.g. points, max) are ignored.
             Existing results and comments of the matched subtasks are overwritten.
           </p>
           <textarea [(ngModel)]="importText" name="importText" rows="10" class="input-wide" style="width:100%"></textarea>

@@ -136,7 +136,7 @@ export class SubtaskStudentsComponent implements OnInit {
     ]).subscribe({
       next: ([students, results, subtasks, exam]) => {
         const subtask = subtasks.find(s => s.id === this.subtaskId);
-        this.title.set(`${subtask?.description ?? 'Subtask'} — ${exam.description}`);
+        this.title.set(`${subtask ? `${subtask.name}: ${subtask.description}` : 'Subtask'} — ${exam.description}`);
         this.isParticipation.set(exam.examType === 1);
 
         const resultMap = new Map(results.map(r => [r.studentExamId, r]));

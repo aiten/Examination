@@ -16,12 +16,12 @@ export function subtasksToMarkdown(examDescription: string, subtasks: Subtask[])
   }
 
   lines.push(
-    '| Nr. | Task | Punkte | Erwartungshorizont |',
-    '| --- | ---- | ------ | ------------------ |'
+    '| Nr. | Name | Task | Punkte | Erwartungshorizont |',
+    '| --- | ---- | ---- | ------ | ------------------ |'
   );
   for (const s of subtasks) {
     const points = `${s.points}${s.bonus ? ' (Bonus)' : ''}`;
-    lines.push(`| ${s.seqNo} | ${toCell(s.description)} | ${points} | ${toCell(s.expectedResult ?? '')} |`);
+    lines.push(`| ${s.seqNo} | ${toCell(s.name)} | ${toCell(s.description)} | ${points} | ${toCell(s.expectedResult ?? '')} |`);
   }
 
   lines.push('', `Gesamtpunkte (ohne Bonus): ${totalPoints}`);
