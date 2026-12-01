@@ -183,6 +183,7 @@ export class CourseFormComponent implements OnInit {
   save(): void {
     const payload: Course = {
       ...this.course(),
+      pin: this.course().pin || null,
       year: this.year(),
       classIds: [...this.selectedClassIds()],
       teacherIds: [...this.selectedTeacherIds()]

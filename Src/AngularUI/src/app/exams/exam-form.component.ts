@@ -171,6 +171,7 @@ export class ExamFormComponent implements OnInit, OnDestroy {
     }
     const payload: Exam = {
       ...e,
+      pin: e.pin || null,
       date: e.date || null,
       from: from ? (from.length === 5 ? from + ':00' : from) : null,
       to:   to   ? (to.length   === 5 ? to   + ':00' : to)   : null,
