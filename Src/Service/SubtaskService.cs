@@ -74,8 +74,10 @@ public class SubtaskService : ISubtaskService
 
         entity.Description = value.Description;
         entity.SeqNo       = value.SeqNo;
+        entity.Name        = value.Name;
         entity.Points      = value.Points;
         entity.Bonus       = value.Bonus;
+        entity.ExpectedResult = value.ExpectedResult;
 
         await _uow.SaveChangesAsync();
         //await _hub.NotifySubtaskUpdatedAsync(id);

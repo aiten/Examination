@@ -12,6 +12,23 @@ import { ExamService } from '../services/exam.service';
   selector: 'app-student-exam-subtasks',
   standalone: true,
   imports: [RouterModule, FormsModule, DecimalPipe],
+  styles: [`
+    .table td { vertical-align: top; }
+    .col-comment { width: 30%; }
+    .comment-box {
+      display: block; min-width: 220px;
+      font-family: inherit; line-height: 1.4; resize: vertical;
+      /* collapsed: grows with the text up to 3 lines, then scrolls */
+      field-sizing: content; min-height: calc(1.4em + 10px); max-height: calc(4.2em + 10px);
+      /* delayed collapse, so the layout does not move while clicking e.g. the Save button */
+      transition: max-height .15s ease .2s;
+    }
+    .comment-box:focus { max-height: 24em; transition-delay: 0s; }
+    @supports not (field-sizing: content) {
+      .comment-box { height: calc(4.2em + 10px); }
+      .comment-box:focus { height: 18em; }
+    }
+  `],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="page">
@@ -29,19 +46,21 @@ import { ExamService } from '../services/exam.service';
           <table class="table">
             <thead>
               <tr>
+                <th>Name</th>
                 <th>Description</th>
                 <th>Max Points</th>
                 @if (examType() === 1) {
                   <th style="width:140px">Date</th>
                 }
                 <th>Result (%)</th>
-                <th>Comment</th>
-                <th>Private Comment</th>
+                <th class="col-comment">Comment</th>
+                <th class="col-comment">Private Comment</th>
               </tr>
             </thead>
             <tbody>
               @for (s of subtasks(); track s.id) {
                 <tr>
+                  <td>{{ s.name }}</td>
                   <td>{{ s.description }}</td>
                   <td>{{ s.bonus ? '(' + s.points + ')' : s.points }}</td>
                   @if (examType() === 1) {
@@ -55,17 +74,17 @@ import { ExamService } from '../services/exam.service';
                            min="0" max="100" step="1" class="input-narrow" />
                   </td>
                   <td>
-                    <input type="text" [(ngModel)]="s.comment" [name]="'comment_' + s.id" class="input-wide" />
+                    <textarea [(ngModel)]="s.comment" maxlength="2000" rows="1" [name]="'comment_' + s.id" class="input-wide comment-box"></textarea>
                   </td>
                   <td>
-                    <input type="text" [(ngModel)]="s.commentPrivate" [name]="'commentPrivate_' + s.id" class="input-wide" />
+                    <textarea [(ngModel)]="s.commentPrivate" maxlength="2000" rows="1" [name]="'commentPrivate_' + s.id" class="input-wide comment-box"></textarea>
                   </td>
                 </tr>
               }
             </tbody>
             <tfoot>
               <tr class="summary-row">
-                <td><strong>Total</strong></td>
+                <td colspan="2"><strong>Total</strong></td>
                 <td><strong>{{ totalMaxPoints() }}</strong></td>
                 @if (examType() === 1) {
                   <td></td>
@@ -81,6 +100,22 @@ import { ExamService } from '../services/exam.service';
             <button type="submit" class="btn btn-primary">Save</button>
           </div>
         </form>
+      }
+
+      @if (!loading() && subtasks().length > 0) {
+        <details class="import-box">
+          <summary>Import evaluation (JSON)</summary>
+          <p>
+            Paste the evaluation as JSON array, e.g.
+            <code>[{{ '{' }}"name": "Name", "percent": 75, "reason": "Reason"{{ '}' }}]</code>.
+            Subtasks are matched by name (or by description if no name matches), <code>percent</code> is 0-100, other properties (e.g. points, max) are ignored.
+            Existing results and comments of the matched subtasks are overwritten.
+          </p>
+          <textarea [(ngModel)]="importText" name="importText" rows="10" class="input-wide" style="width:100%"></textarea>
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" (click)="importResults()" [disabled]="!importText.trim() || importing()">Import</button>
+          </div>
+        </details>
       }
 
       @if (successMessage()) {
@@ -101,6 +136,8 @@ export class StudentExamSubtasksComponent implements OnInit {
   subtasks = signal<StudentSubtask[]>([]);
   examType = signal(0);
   loading = signal(false);
+  importing = signal(false);
+  importText = '';
   error = signal('');
   successMessage = signal('');
 
@@ -153,6 +190,27 @@ export class StudentExamSubtasksComponent implements OnInit {
 
   refresh(): void {
     this.subtasks.update(s => [...s]);
+  }
+
+  importResults(): void {
+    this.error.set('');
+    this.successMessage.set('');
+    this.importing.set(true);
+    this.subtaskService.import(this.examId, this.studentExamId, this.importText).subscribe({
+      next: result => {
+        this.importing.set(false);
+        this.importText = '';
+        this.load();
+        this.successMessage.set(`Imported ${result.imported} subtask(s).`);
+        if (result.notFound.length > 0) {
+          this.error.set(`No matching subtask for: ${result.notFound.join('; ')}`);
+        }
+      },
+      error: err => {
+        this.importing.set(false);
+        this.error.set(err.error?.detail ?? 'Import failed.');
+      }
+    });
   }
 
   save(): void {

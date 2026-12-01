@@ -7,9 +7,13 @@ using Persistence.Model;
 
 using Service;
 
-public record StudentSubtaskDto(int Id, int SubtaskId, string Description, int Points, bool Bonus, int SeqNo, decimal? Result, string? Comment, string? CommentPrivate, DateOnly? Date);
+public record StudentSubtaskDto(int Id, int SubtaskId, string Description, int Points, bool Bonus, int SeqNo, string Name, decimal? Result, string? Comment, string? CommentPrivate, DateOnly? Date, string? ExpectedResult);
 
 public record StudentSubtaskCreateDto(int SubtaskId, decimal? Result, string? Comment, string? CommentPrivate, DateOnly? Date);
+
+public record StudentSubtaskImportDto(string Content);
+
+public record StudentSubtaskImportResultDto(int Imported, IList<string> NotFound);
 
 public static class StudentSubtaskEndpoints
 {
@@ -23,10 +27,12 @@ public static class StudentSubtaskEndpoints
             entity.Subtask.Points,
             entity.Subtask.Bonus,
             entity.Subtask.SeqNo,
+            entity.Subtask.Name,
             entity.Result.HasValue ? (entity.Result) * 100M : null,
             entity.Comment,
             entity.CommentPrivate,
-            entity.Date);
+            entity.Date,
+            entity.Subtask.ExpectedResult);
 
     private static IList<StudentSubtaskDto> ToDto(IList<StudentSubtask> list) =>
         list.Select(ToDto).ToList();
@@ -120,6 +126,21 @@ public static class StudentSubtaskEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        route.MapPost("/import", async (int examId, int studentExamId, StudentSubtaskImportDto dto, IStudentSubtaskService studentSubtaskService, ITransactionProvider transactionProvider) =>
+            {
+                using var trans = await transactionProvider.BeginTransactionAsync();
+
+                var result = await studentSubtaskService.ImportStudentSubtasksAsync(examId, studentExamId, dto.Content);
+
+                await trans.CommitTransactionAsync();
+
+                return Results.Ok(new StudentSubtaskImportResultDto(result.Imported, result.NotFound));
+            })
+            .WithName("ImportStudentSubtasks")
+            .Produces<StudentSubtaskImportResultDto>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         /*
                 route.MapPut("/bulk/{id:int}", async (int examId, int id, IList<StudentSubtaskUpdateDto> updates, IStudentSubtaskService studentSubtaskService, ITransactionProvider transactionProvider) =>

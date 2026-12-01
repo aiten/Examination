@@ -205,6 +205,7 @@ if (doImport)
                 Subtasks = (c.SubTasks ?? "").Split(',').Select((l, idx) => new Subtask()
                 {
                     SeqNo       = idx + 1,
+                    Name        = (idx + 1).ToString(),
                     Description = l.Trim(),
                     Points      = 1
                 }).ToList(),

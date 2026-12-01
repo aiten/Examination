@@ -10,8 +10,13 @@ public class Subtask : EntityObject
 
     public int SeqNo { get; set; }
 
+    public string Name { get; set; } = string.Empty;
+
     public int  Points { get; set; }
+
     public bool Bonus  { get; set; }
+
+    public string? ExpectedResult { get; set; }
 
     public int ExamId { get; set; }
 

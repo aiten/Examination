@@ -7,6 +7,7 @@ export interface StudentExamResultQuery {
 
 export interface StudentExamResultSubtask {
   seqNo: number;
+  name: string;
   description: string;
   points: number;
   result: number | null;
