@@ -50,6 +50,11 @@ public class StudentExamService : IStudentExamService
 
     public async Task<StudentExamResult> GetStudentExamResultAsync(string firstName, string lastName, string pin, string registrationCode)
     {
+        if (string.IsNullOrEmpty(firstName) || string.IsNullOrEmpty(lastName) || string.IsNullOrEmpty(pin) || string.IsNullOrEmpty(registrationCode))
+        {
+            throw new IllegalValuesException("Not a valid query!");
+        }
+
         var exam = await _uow.Exams.GetExamWithPINAsync(pin) ?? throw new NotFoundException($"No exam found with pin: {pin}.");
 
         if (!exam.CanShowResults)
@@ -113,6 +118,11 @@ public class StudentExamService : IStudentExamService
 
     public async Task<StudentCourseResult> GetStudentCourseResultAsync(string firstName, string lastName, string pin, string registrationCode)
     {
+        if (string.IsNullOrEmpty(firstName) || string.IsNullOrEmpty(lastName) || string.IsNullOrEmpty(pin) || string.IsNullOrEmpty(registrationCode))
+        {
+            throw new IllegalValuesException("Not a valid query!");
+        }
+
         var course = await _uow.Courses.GetCourseWithPINAsync(pin, includeExams: true) ?? throw new NotFoundException($"No course found with pin: {pin}.");
 
         if (!course.CanShowResults)

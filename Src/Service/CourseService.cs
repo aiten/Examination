@@ -145,6 +145,11 @@ public class CourseService : ICourseService
         }
         else
         {
+            // We have found a registration for this student and course, but the registration code is null, which means the student has not yet been assigned a registration code.
+            // This can happen if the student was registered (by a teacher) for the course but the registration code was not generated yet.
+            // In this case, we will generate a new registration code and assign it to the student.
+            // The student is checked by name, the student.id (because of GetStudentByNameAsync) is the entity reference.
+            // If the registration code is not null, it means the student is already registered for this course, and we will throw an exception.
             if (registration.RegistrationCode is not null)
             {
                 throw new IllegalValuesException($"Student '{StudentHelper.FullName(firstName, lastName)}' is already registered for this course");
