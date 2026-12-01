@@ -1,11 +1,8 @@
 # =========================================
 # Stage 1: Build the Angular Application
 # =========================================
-# =========================================
-# Stage 1: Build the Angular Application
-# =========================================
 ARG NODE_VERSION=26.1.0-alpine
-ARG NGINX_VERSION=alpine3.22
+ARG NGINX_VERSION=1.30-alpine3.24
 ARG APP_PATH=examinationui
 
 # Use a lightweight Node.js image for building (customizable via ARG)
@@ -20,18 +17,12 @@ COPY package.json package-lock.json ./
 # Install project dependencies using npm ci (ensures a clean, reproducible install)
 RUN --mount=type=cache,target=/root/.npm npm ci
 
-# Install angular CLI globally
-RUN npm install -g @angular/cli@22.2.0
-
 # Copy the rest of the application source code into the container
 COPY . .
 
 # Build the Angular application
 ARG APP_PATH
-RUN ng build --configuration production --output-path=dist/${APP_PATH}
-#RUN ng build --configuration production --base-href /${APP_PATH}/ --output-path=dist/${APP_PATH}
-
-RUN ls -la /app/dist/*/browser
+RUN npm run build -- --configuration production --output-path=dist/${APP_PATH}
 
 # =========================================
 # Stage 2: Prepare Nginx to Serve Static Files

@@ -157,6 +157,8 @@ builder.Services.AddSignalR();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+    // Two proxies in front of the API: nginx proxy manager and the nginx of the UI container
+    options.ForwardLimit = 2;
     // Trust all proxies — nginx proxy manager IP can vary in Docker environments
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
